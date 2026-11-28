@@ -18,50 +18,11 @@
 
 <h3>My Personal Website</h3>
 <p>My first project. I built this website myself using HTML and CSS and published it on GitHub Pages.</p>
-
-<h3><u>Contact</u></h3>
-<form id="contactForm" action="https://formspree.io/f/xnpdrogo" method="POST">
-  <input type="hidden" name="_captcha" value="false">
-    <div>
-        <label for="firstName">Name</label>
-        <input type="text" required placeholder="Name" name="First Name" id="firstName">
-        </div>
-    <br>
-    <div>
-        <label for="email">Email</label>
-        <input type="email" required placeholder="Email" name="Email" id="email">
-    </div>
-    <br>
-     <div>
-        <label for="subject"></label><br>
-        <textarea type="text" required placeholder="Write your message here" name="message" id="subject" rows="4" cols="50"></textarea>
-    </div>
-    <br>
-    <input type="Submit">
-</form>
-  </main>
-        <footer>
 <h3>My Social Media</h3>
 <p><a href="https://www.linkedin.com/in/mohamed-elhassan-khalid-17015a445/" target="_blank" title="Go to Linkedin">Linkedin</a></p>
 <p><a href="https://github.com/mohamedelhkhalid" target="_blank" title="Go to Gethub">Github</a></p>           
 <p><a href="mailto:mohamedelhkhalid@gmail.com" title="Send email">Contact</a></p>
-        </footer>
-        <script>
-document.getElementById('contactForm').addEventListener('submit', async function(e) {
-  e.preventDefault();
-  const form = e.target;
-  const data = new FormData(form);
-  const response = await fetch(form.action, {
-    method: 'POST',
-    body: data,
-    headers: { 'Accept': 'application/json' }
-  });
-  if (response.ok) {
-    window.location.href = 'thanks.html';
-  } else {
-    alert('حصلت مشكلة، حاول تاني');
-  }
-});
-</script>
+
+  </main>
     </body>
 </html>
