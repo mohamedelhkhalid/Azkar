@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ذكرك رفيقك في كل صباح ومساء</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at top right, #e8f3ee 0%, #f7f9f8 50%, #eef2f5 100%);
+            --glass-bg: rgba(255, 255, 255, 0.72);
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --primary: #0f5c4c;
+            --accent: #c59b27;
+            --text-main: #1a2421;
+            --text-muted: #5c6b66;
+            --card-done: rgba(232, 245, 238, 0.55);
+            --shadow: 0 12px 32px rgba(15, 92, 76, 0.06);
+        }
+
+        body.dark-mode {
+            --bg-gradient: radial-gradient(circle at top right, #0d211d 0%, #090d0c 60%, #0d1117 100%);
+            --glass-bg: rgba(22, 30, 28, 0.68);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --primary: #34b399;
+            --accent: #e5b842;
+            --text-main: #eef2f0;
+            --text-muted: #8fa19b;
+            --card-done: rgba(18, 43, 35, 0.45);
+            --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            min-height: 100vh;
+            transition: all 0.4s ease;
+            padding-bottom: 40px;
+        }
+
+        /* شريط التقدم العلوي */
+        .progress-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: rgba(128, 128, 128, 0.15);
+            z-index: 1000;
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .container { max-width: 860px; margin: 0 auto; padding: 30px 20px; }
+
+        /* الهيدر */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            padding: 15px 25px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+        }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+        }
+        .brand h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+        .brand span { font-size: 13px; color: var(--text-muted); display: block; }
+
+        .theme-toggle {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 8px 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .theme-toggle:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        /* صندوق الاشتراك */
+        .reminder-box {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 25px 30px;
+            margin-bottom: 35px;
+            box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 20px;
+            align-items: center;
+        }
+        @media (max-width: 700px) {
+            .reminder-box { grid-template-columns: 1fr; }
+        }
+        .reminder-info h2 { font-size: 19px; margin-bottom: 6px; color: var(--primary); }
+        .reminder-info p { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+
+        .reminder-form { display: flex; flex-direction: column; gap: 10px; }
+        .input-group { display: flex; gap: 8px; }
+        .reminder-form input[type="email"] {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 14px;
+            border: 1px solid rgba(128,128,128,0.25);
+            background: rgba(255,255,255,0.08);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+        .reminder-form input[type="email"]:focus { border-color: var(--primary); }
+        .sub-btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 0 22px;
+            border-radius: 14px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .sub-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+        .time-options {
+            display: flex;
+            gap: 15px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .time-options label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+        .form-msg { font-size: 13px; color: var(--primary); font-weight: 600; display: none; }
+
+        /* أزرار التبديل */
+        .controls-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .segmented-tabs {
+            background: var(--glass-bg);
+            padding: 6px;
+            border-radius: 18px;
+            border: 1px solid var(--glass-border);
+            display: inline-flex;
+            gap: 6px;
+        }
+        .seg-btn {
+            padding: 10px 28px;
+            border: none;
+            border-radius: 13px;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .seg-btn.active {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(15, 92, 76, 0.25);
+        }
+        .stats-pill {
+            font-size: 14px;
+            color: var(--text-muted);
+            background: var(--glass-bg);
+            padding: 10px 18px;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+        }
+
+        /* بطاقات الأذكار */
+        .azkar-grid { display: flex; flex-direction: column; gap: 18px; }
+        .zikr-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 26px 30px;
+            box-shadow: var(--shadow);
+            transition: all 0.35s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .zikr-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+        .zikr-card.completed {
+            background: var(--card-done);
+            opacity: 0.65;
+            transform: scale(0.99);
+        }
+        .zikr-text {
+            font-family: 'Amiri', serif;
+            font-size: 24px;
+            line-height: 2;
+            margin-bottom: 20px;
+            color: var(--text-main);
+        }
+        .zikr-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid rgba(128,128,128,0.12);
+        }
+        .zikr-ref {
+            font-size: 13px;
+            color: var(--text-muted);
+            background: rgba(128,128,128,0.08);
+            padding: 4px 12px;
+            border-radius: 8px;
+        }
+        .counter-ring {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 17px;
+            box-shadow: 0 4px 12px rgba(15, 92, 76, 0.25);
+            transition: 0.2s;
+            user-select: none;
+        }
+        .zikr-card.completed .counter-ring {
+            background: var(--accent);
+            box-shadow: none;
+        }
+        .reset-link {
+            display: block;
+            margin: 30px auto 0;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            text-decoration: underline;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        /* تذييل الصدقة الجارية وحقوق الملكية */
+        .site-footer {
+            margin-top: 45px;
+            padding: 25px 30px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        .sadaqah-text {
+            font-family: 'Amiri', serif;
+            font-size: 21px;
+            color: var(--primary);
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+        .footer-divider {
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            margin: 0 auto 12px;
+            border-radius: 2px;
+            opacity: 0.6;
+        }
+        .copyright-text {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+<div class="progress-wrapper">
+    <div class="progress-bar" id="progress-bar"></div>
+</div>
+
+<div class="container">
+    <header>
+        <div class="brand">
+            <div class="brand-dot"></div>
+            <div>
+                <h1>سَكينة</h1>
+                <span>وِرْدُكَ اليوميّ بصفاء</span>
+            </div>
+        </div>
+        <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()">الوضع الليلي</button>
+    </header>
+
+    <!-- قسم الاشتراك بالتذكير عبر البريد الإلكتروني -->
+    <section class="reminder-box">
+        <div class="reminder-info">
+            <h2>تذكير يومي عبر البريد الإلكتروني</h2>
+            <p>لا تفوّت وِرْدك؛ سنرسل لك رسالة هادئة صباحاً ومساءً لتذكيرك بقراءة الأذكار في وقتها.</p>
+        </div>
+        <form class="reminder-form" onsubmit="handleSubscribe(event)">
+            <div class="input-group">
+                <input type="email" id="user-email" placeholder="أدخل بريدك الإلكتروني..." required>
+                <button type="submit" class="sub-btn">اشتراك</button>
+            </div>
+            <div class="time-options">
+                <label><input type="checkbox" id="rem-morning" checked> تذكير الصباح (بعد الفجر)</label>
+                <label><input type="checkbox" id="rem-evening" checked> تذكير المساء (بعد العصر)</label>
+            </div>
+            <span class="form-msg" id="sub-msg"></span>
+        </form>
+    </section>
+
+    <div class="controls-bar">
+        <div class="segmented-tabs">
+            <button class="seg-btn active" onclick="switchTab('morning', this)">أذكار الصباح</button>
+            <button class="seg-btn" onclick="switchTab('evening', this)">أذكار المساء</button>
+        </div>
+        <div class="stats-pill" id="stats-text">المُنجز: 0 من 0</div>
+    </div>
+
+    <main class="azkar-grid" id="azkar-list"></main>
+    <button class="reset-link" onclick="renderAzkar()">إعادة ضبط جميع العدادات</button>
+
+    <!-- تذييل الصدقة الجارية وحقوق الملكية -->
+    <footer class="site-footer">
+        <p class="sadaqah-text">«هذا العمل صدقة جارية عني وعن عائلتي وعن جميع المسلمين»</p>
+        <div class="footer-divider"></div>
+        <p class="copyright-text">جميع الحقوق محفوظة &copy; <span id="current-year"></span> — محمد الحسن خالد</p>
+    </footer>
+</div>
+
+<script>
+const azkarData = [
+    { category: "both", text: "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ: ﴿اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾.", count: 1, ref: "آية الكرسي" },
+    { category: "both", text: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ: ﴿قُلْ هُوَ اللَّهُ أَحَدٌ * اللَّهُ الصَّمَدُ * لَمْ يَلِدْ وَلَمْ يُولَدْ * وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ﴾. / المعوذتان (الفلق والناس).", count: 3, ref: "المعوذات ثلاث مرات" },
+    { category: "morning", text: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ.", count: 1, ref: "صحيح مسلم" },
+    { category: "evening", text: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ.", count: 1, ref: "صحيح مسلم" },
+    { category: "morning", text: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ.", count: 1, ref: "سنن الترمذي" },
+    { category: "evening", text: "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ.", count: 1, ref: "سنن الترمذي" },
+    { category: "both", text: "اللَّهُمَّ أَنْتَ رَبِّي لا إِلَهَ إِلا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لا يَغْفِرُ الذُّنُوبَ إِلا أَنْتَ.", count: 1, ref: "سيد الاستغفار - البخاري" },
+    { category: "morning", text: "اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلاَئِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لاَ إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ.", count: 4, ref: "سنن أبي داود" },
+    { category: "evening", text: "اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلاَئِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لاَ إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ.", count: 4, ref: "سنن أبي داود" },
+    { category: "morning", text: "اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لاَ شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ.", count: 1, ref: "سنن أبي داود" },
+    { category: "evening", text: "اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لاَ شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ.", count: 1, ref: "سنن أبي داود" },
+    { category: "both", text: "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَهَ إِلاَّ أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ، وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لاَ إِلَهَ إِلاَّ أَنْتَ.", count: 3, ref: "سنن أبي داود" },
+    { category: "both", text: "حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.", count: 7, ref: "سنن أبي داود" },
+    { category: "both", text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي.", count: 1, ref: "سنن أبي داود" },
+    { category: "both", text: "اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءاً، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ.", count: 1, ref: "سنن الترمذي" },
+    { category: "both", text: "بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.", count: 3, ref: "سنن الترمذي" },
+    { category: "both", text: "رَضِيتُ بِاللَّهِ رَبَّاً، وَبِالْإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيّاً.", count: 3, ref: "سنن أبي داود" },
+    { category: "both", text: "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.", count: 1, ref: "صحيح الترغيب" },
+    { category: "morning", text: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذَا الْيَوْمِ: فَتْحَهُ، وَنَصْرَهُ، وَنُورَهُ، وَبَرَكَتَهُ، وَهُدَاهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهِ وَشَرِّ مَا بَعْدَهُ.", count: 1, ref: "سنن أبي داود" },
+    { category: "evening", text: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذِهِ اللَّيْلَةِ: فَتْحَهَا، وَنَصْرَهَا، وَنُورَهَا، وَبَرَكَتَهَا، وَهُدَاهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهَا وَشَرِّ مَا بَعْدَهَا.", count: 1, ref: "سنن أبي داود" },
+    { category: "morning", text: "أَصْبَحْنَا عَلَى فِطْرَةِ الإِسْلاَمِ، وَعَلَى كَلِمَةِ الإِخْلاَصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ حَنِيفاً مُسْلِماً وَمَا كَانَ مِنَ الْمُشْرِكِينَ.", count: 1, ref: "مسند أحمد" },
+    { category: "evening", text: "أَمْسَيْنَا عَلَى فِطْرَةِ الإِسْلاَمِ، وَعَلَى كَلِمَةِ الإِخْلاَصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ حَنِيفاً مُسْلِماً وَمَا كَانَ مِنَ الْمُشْرِكِينَ.", count: 1, ref: "مسند أحمد" },
+    { category: "morning", text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ.", count: 3, ref: "صحيح مسلم" },
+    { category: "morning", text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نَافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً.", count: 1, ref: "سنن ابن ماجه" },
+    { category: "evening", text: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.", count: 3, ref: "صحيح مسلم" },
+    { category: "both", text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.", count: 100, ref: "صحيح مسلم" },
+    { category: "both", text: "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 10, ref: "سنن أبي داود" },
+    { category: "both", text: "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ.", count: 100, ref: "صحيح البخاري" },
+    { category: "both", text: "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ.", count: 10, ref: "صحيح الترغيب" }
+];
+
+let currentTab = 'morning';
+
+// تحديث السنة تلقائياً في حقوق الملكية
+document.getElementById('current-year').innerText = new Date().getFullYear();
+
+function initTheme() {
+    if (localStorage.getItem('sakina-theme') === 'dark') {
+        document.body.classList.add('dark-mode');
+        document.getElementById('theme-btn').innerText = 'الوضع النهاري';
+    }
+}
+
+function toggleTheme() {
+    const isDark = document.body.classList.toggle('dark-mode');
+    document.getElementById('theme-btn').innerText = isDark ? 'الوضع النهاري' : 'الوضع الليلي';
+    localStorage.setItem('sakina-theme', isDark ? 'dark' : 'light');
+}
+
+function updateProgress() {
+    const cards = document.querySelectorAll('.zikr-card');
+    const done = document.querySelectorAll('.zikr-card.completed');
+    const percent = cards.length ? (done.length / cards.length) * 100 : 0;
+    document.getElementById('progress-bar').style.width = percent + '%';
+    document.getElementById('stats-text').innerText = `المُنجز: ${done.length} من ${cards.length}`;
+}
+
+function renderAzkar() {
+    const list = document.getElementById('azkar-list');
+    list.innerHTML = '';
+    const filtered = azkarData.filter(item => item.category === currentTab || item.category === 'both');
+
+    filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'zikr-card';
+        card.onclick = function() { handleCardClick(this); };
+        card.innerHTML = `
+            <p class="zikr-text">${item.text}</p>
+            <div class="zikr-meta">
+                <span class="zikr-ref">${item.ref}</span>
+                <div class="counter-ring" data-count="${item.count}">${item.count}</div>
+            </div>
+        `;
+        list.appendChild(card);
+    });
+    updateProgress();
+}
+
+function handleCardClick(card) {
+    if (card.classList.contains('completed')) return;
+    const ring = card.querySelector('.counter-ring');
+    let count = parseInt(ring.innerText);
+    if (count > 1) {
+        ring.innerText = count - 1;
+    } else {
+        ring.innerText = '✓';
+        card.classList.add('completed');
+        updateProgress();
+    }
+}
+
+function switchTab(tab, btn) {
+    currentTab = tab;
+    document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderAzkar();
+}
+
+function handleSubscribe(e) {
+    e.preventDefault();
+    const email = document.getElementById('user-email').value;
+    const morning = document.getElementById('rem-morning').checked;
+    const evening = document.getElementById('rem-evening').checked;
+    const msg = document.getElementById('sub-msg');
+
+    if (!morning && !evening) {
+        msg.style.display = 'block';
+        msg.style.color = '#e74c3c';
+        msg.innerText = 'يرجى اختيار توقيت واحد على الأقل للتذكير.';
+        return;
+    }
+
+    msg.style.display = 'block';
+    msg.style.color = 'var(--primary)';
+    msg.innerText = `تم تسجيل (${email}) بنجاح في خدمة التذكير اليومي.`;
+    document.getElementById('user-email').value = '';
+}
+
+initTheme();
+renderAzkar();
+</script>
+
+</body>
+</html>
+
